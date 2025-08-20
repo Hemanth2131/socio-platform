@@ -20,16 +20,33 @@
     </nav>
   </header>
 
-  <div class="feed-container">
-    <div class="create-post">
-      <textarea id="post-text" placeholder="What's on your mind?"></textarea>
-      <input type="file" id="post-image" accept="image/*">
-      <input type="text" id="post-url" placeholder="Or paste image URL">
-      <button onclick="createPost()">Post</button>
-    </div>
+<div class="feed-container">
 
-    <div id="posts"></div>
+  <!-- Search Bar -->
+  <div class="search-bar" style="display:flex;gap:10px;margin-bottom:16px;">
+    <input type="text" id="search-username" placeholder="Search by username" style="flex:1;">
+    <button onclick="searchPosts()">Search</button>
+    <button onclick="clearSearch()">Clear</button>
   </div>
+
+  
+  <!-- Create Post Button -->
+  <div class="create-post-btn">
+    <button  id="show-create-btn" onclick="toggleCreatePost()">Create Post</button>
+  </div>
+
+  <!-- Hidden Create Post Form (shows on button click) -->
+  <div class="create-post" id="create-post-section" style="display:none;">
+    <textarea id="post-text" placeholder="What's on your mind?"></textarea>
+    <input type="file" id="post-image" accept="image/*">
+    <input type="text" id="post-url" placeholder="Optional: Image URL">
+    <button onclick="createPost()">Post</button>
+  </div>
+
+  <!-- Post Feed -->
+  <div id="posts"></div>
+</div>
+
 
   <script src="script.js"></script>
 </body>
