@@ -7,6 +7,12 @@ function setData(key, value) {
   localStorage.setItem(key, JSON.stringify(value));
 }
 
+function toggleCreatePost() {
+  let section = document.getElementById("create-post-section");
+  section.style.display = section.style.display === "none" ? "block" : "none";
+}
+
+
 // ====== SIGNUP ======
 function signup() {
   let username = document.getElementById("signup-username").value.trim();
@@ -60,6 +66,27 @@ function checkAuth() {
     window.location.href = "home.html";
   }
 }
+function addComment(postId) {
+  let posts = getData("posts");
+  let post = posts.find(p => p.id === postId);
+  if (!post) return;
+
+  let input = document.getElementById(`comment-input-${postId}`);
+  let commentText = input.value.trim();
+  if (!commentText) {
+    alert('Comment cannot be empty!');
+    return;
+  }
+
+  let currentUser = localStorage.getItem("currentUser") || 'anonymous';
+
+  // Add new comment object
+  post.comments.push({ user: currentUser, text: commentText });
+  setData("posts", posts);
+  input.value = "";
+  displayPosts();
+}
+
 
 // ====== CREATE POST ======
 function createPost() {
@@ -67,7 +94,7 @@ function createPost() {
   let text = document.getElementById("post-text").value.trim();
   let fileInput = document.getElementById("post-image");
   let url = document.getElementById("post-url").value.trim();
-
+  document.getElementById("create-post-section").style.display = "none";
   if (!text && !fileInput.files.length && !url) {
     alert("Post cannot be empty!");
     return;
@@ -120,25 +147,69 @@ function displayPosts() {
     let postDiv = document.createElement("div");
     postDiv.className = "post";
 
+    let currentUser = localStorage.getItem("currentUser");
+
+    // Place the comment HTML here
+    let commentsHtml = `
+      <div class="comments">
+        <div class="comment-list">
+          ${post.comments.map(c => `<p>@${c.user}: ${c.text}</p>`).join("")}
+        </div>
+        <input type="text" id="comment-input-${post.id}" placeholder="Write a comment..." />
+        <button onclick="addComment(${post.id})">Comment</button>
+      </div>
+    `;
+
     postDiv.innerHTML = `
       <h3>@${post.username}</h3>
-      <p>${post.text}</p>
-      ${post.image ? `<img src="${post.image}" class="post-img">` : ""}
+      <p>${post.text ? post.text : ""}</p>
+      ${post.image ? `<img src="${post.image}" class="post-img"/>` : ""}
       <div class="actions">
+        ${post.username === currentUser ? `<button onclick="deletePost(${post.id})">Delete</button>` : ""}
         <button onclick="likePost(${post.id})">❤️ ${post.likes.length}</button>
-        <button onclick="toggleComments(${post.id})">💬 ${post.comments.length}</button>
       </div>
-      <div class="comments" id="comments-${post.id}" style="display:none;">
-        <div class="comment-list">
-          ${post.comments.map(c => `<p><b>@${c.user}:</b> ${c.text}</p>`).join("")}
-        </div>
-        <input type="text" id="comment-input-${post.id}" placeholder="Write a comment...">
-        <button onclick="addComment(${post.id})">Post</button>
-      </div>
+      ${commentsHtml}  <!-- include comments HTML here -->
     `;
 
     container.appendChild(postDiv);
   });
+}
+
+
+function deletePost(postId) {
+  let posts = getData("posts");
+  posts = posts.filter(post => post.id !== postId);
+  setData("posts", posts);
+  displayPosts();
+}
+
+function searchPosts() {
+  let username = document.getElementById("search-username").value.trim().toLowerCase();
+  let container = document.getElementById("posts");
+  let posts = getData("posts");
+  if(username){
+    posts = posts.filter(post => post.username.toLowerCase().includes(username));
+  }
+  container.innerHTML = "";
+  let currentUser = localStorage.getItem("currentUser");
+  posts.forEach(post => {
+    let postDiv = document.createElement("div");
+    postDiv.className = "post";
+    postDiv.innerHTML = `
+      <h3>@${post.username}</h3>
+      <p>${post.text ? post.text : ""}</p>
+      ${post.image ? `<img src="${post.image}" class="post-img"/>` : ""}
+      <div class="actions">
+        ${post.username === currentUser ? `<button onclick="deletePost(${post.id})">Delete</button>` : ""}
+      </div>
+    `;
+    container.appendChild(postDiv);
+  });
+}
+
+function clearSearch() {
+  document.getElementById("search-username").value = "";
+  displayPosts();
 }
 
 // ====== LIKE POST ======
